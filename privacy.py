@@ -3,7 +3,13 @@ import secrets
 from pathlib import Path
 
 KEY_FILE = Path(".secret_key")
+DB_PATH = "output/clean.duckdb"
+MIN_COUNT = 10
 
+
+def safe_count(count):
+    """Return the count, or None if it is too small to release."""
+    return count if count >= MIN_COUNT else None
 
 def load_key():
     if not KEY_FILE.exists():
