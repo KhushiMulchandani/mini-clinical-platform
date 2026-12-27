@@ -10,6 +10,7 @@ from dateshift import shift_dates
 from ingest import load
 from normalize import normalize
 from privacy import anonymize, save
+from unit_audit import verdict,audit_units
 
 PATIENT_COLUMNS = ("Id,BIRTHDATE,DEATHDATE,SSN,DRIVERS,PASSPORT,FIRST,LAST,"
                    "ADDRESS,CITY,ZIP,GENDER,RACE,ETHNICITY")
@@ -37,6 +38,7 @@ def con(tmp_path):
         (tmp_path / f"{name}.csv").write_text("\n".join(lines) + "\n")
     connection = duckdb.connect()
     load(connection, tmp_path)
+    audit_units(connection)
     normalize(connection)
     shift_dates(connection)
     anonymize(connection)
@@ -88,3 +90,8 @@ def test_date_shift_keeps_gaps_between_dates(con):
     gap, birth = con.execute(query).fetchall()[0]
     assert gap == (date(2002, 1, 1) - date(1970, 1, 1)).days
     assert birth < date(1970, 1, 1)
+
+
+def test_unit_detective_spots_a_wrong_label():
+    assert verdict(("g/dL", 3.3), ("g/L", 2.7)) == "LABEL LIKELY WRONG"
+    assert verdict(("g/dL", 3.3), ("g/L", 31.0)) == "labels agree with values"

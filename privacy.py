@@ -52,4 +52,5 @@ def save(con, folder="output"):
         con.execute(f"CREATE TABLE out.{table} AS SELECT * FROM clean_{table}")
     con.execute("CREATE TABLE out.rejected AS SELECT * FROM rejected")
     con.execute("CREATE TABLE out.changes AS SELECT * FROM changes")
+    con.execute("CREATE TABLE out.unit_audit AS SELECT * FROM unit_audit")
     con.execute("DETACH out")
