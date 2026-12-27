@@ -27,8 +27,8 @@ def load(con, folder):
         rules = [("copy > 1", "duplicate row")]
         rules += [(f'"{c}" IS NULL', f"missing {c}") for c in required]
         rules += [(f'"{c}" IS NOT NULL AND {as_date(c)} IS NULL', f"invalid {c}") for c in dates]
-        if "STOP" in dates:
-            rules.append((f"{as_date('STOP')} < {as_date('START')}", "STOP before START"))
+        # if "STOP" in dates:
+        #     rules.append((f"{as_date('STOP')} < {as_date('START')}", "STOP before START"))
         if table == "patients":
             rules.append(("id_copy > 1", "repeated patient Id"))
             id_copy = ', row_number() OVER (PARTITION BY "Id" ORDER BY rn) AS id_copy'
@@ -48,5 +48,10 @@ def load(con, folder):
         con.execute(f"""CREATE TEMP TABLE clean_{table} AS
             SELECT * REPLACE ({converted})
             FROM (SELECT {all_columns} FROM checked WHERE reason IS NULL)""")
+        if "STOP" in dates:
+            con.execute(f"""INSERT INTO rejected
+            SELECT '{table}', rn, 'STOP before START (row kept, STOP blanked)' FROM checked
+            WHERE reason IS NULL AND {as_date('STOP')} < {as_date('START')}""")
+            con.execute(f'UPDATE clean_{table} SET "STOP" = NULL WHERE "STOP" < "START"')
         con.execute("DROP TABLE raw")
         con.execute("DROP TABLE checked")
