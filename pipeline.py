@@ -6,6 +6,7 @@ from ingest import TABLES, load
 from research import answer
 from privacy import anonymize, save, safe_count
 from normalize import normalize
+from dateshift import shift_dates
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--data", required=True, help="folder with the four CSV files")
@@ -14,6 +15,7 @@ args = parser.parse_args()
 con = duckdb.connect()  # in memory
 load(con, args.data)
 normalize(con)
+shift_dates(con)
 anonymize(con)
 save(con)
 

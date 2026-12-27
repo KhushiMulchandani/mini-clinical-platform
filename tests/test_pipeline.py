@@ -1,9 +1,12 @@
 """Feed the pipeline bad inputs and check how it responds. All data here is made up."""
+from datetime import date
+
 import duckdb
 import pytest
 from fastapi import HTTPException
 
 import api
+from dateshift import shift_dates
 from ingest import load
 from normalize import normalize
 from privacy import anonymize, save
@@ -35,6 +38,7 @@ def con(tmp_path):
     connection = duckdb.connect()
     load(connection, tmp_path)
     normalize(connection)
+    shift_dates(connection)
     anonymize(connection)
     return connection
 
@@ -76,3 +80,11 @@ def test_query_singling_out_one_patient_is_refused(con, tmp_path, monkeypatch):
     with pytest.raises(HTTPException) as error:
         api.by_diagnosis("44054006")
     assert error.value.status_code == 403
+
+
+def test_date_shift_keeps_gaps_between_dates(con):
+    query = """SELECT date_diff('day', p.BIRTHDATE, m."START"), p.BIRTHDATE
+               FROM clean_patients p, clean_medications m"""
+    gap, birth = con.execute(query).fetchall()[0]
+    assert gap == (date(2002, 1, 1) - date(1970, 1, 1)).days
+    assert birth < date(1970, 1, 1)
