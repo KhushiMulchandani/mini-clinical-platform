@@ -2,5 +2,6 @@
 
 | Used AI for | What it got wrong | What I changed or rejected |
 |---|---|---|
-| Choosing the problem, planning, setup steps | | |
+<!-- | Choosing the problem, planning, setup steps | | | -->
 | Data profiling script | Used fetchone(), which my DuckDB version rejects | Changed to fetchall() |
+| Ingestion code | Put REPLACE after a column list, a syntax error | Selected the columns in a subquery, then applied * REPLACE |
