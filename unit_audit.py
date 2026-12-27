@@ -24,8 +24,9 @@ def verdict(first, second):
         return "labels agree with values"
     if similar(mid_a / mid_b):
         return "LABEL LIKELY WRONG"
+    if SIZE[unit_a] == SIZE[unit_b]:
+        return "same unit size, but values differ: check source"
     return "values disagree, check manually"
-
 
 def audit_units(con):
     """Run on the units as they arrived, before normalization changes them."""
