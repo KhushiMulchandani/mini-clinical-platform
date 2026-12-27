@@ -5,6 +5,7 @@ import duckdb
 from ingest import TABLES, load
 from research import answer
 from privacy import anonymize, save
+from normalize import normalize
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--data", required=True, help="folder with the four CSV files")
@@ -12,6 +13,7 @@ args = parser.parse_args()
 
 con = duckdb.connect()  # in memory
 load(con, args.data)
+normalize(con)
 anonymize(con)
 save(con)
 
@@ -20,3 +22,4 @@ for table in TABLES:
     print(f"{table}: {count} clean rows")
 con.sql("SELECT source, reason, count(*) AS n FROM rejected GROUP BY ALL").show()
 print("Research question answer:", answer(con))
+con.sql("SELECT * FROM changes").show(max_width=200)

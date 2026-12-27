@@ -2,7 +2,7 @@ QUESTION = """
 WITH first_metformin AS (
     SELECT PATIENT, min("START") AS first_date
     FROM clean_medications
-    WHERE DESCRIPTION ILIKE '%metformin%'
+    WHERE GENERIC_NAME ILIKE '%metformin%'
     GROUP BY PATIENT
 )
 SELECT count(*)

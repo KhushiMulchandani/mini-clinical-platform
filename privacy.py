@@ -28,7 +28,7 @@ def anonymize(con):
         "conditions": f"""{fake('P', 'PATIENT')} AS PATIENT,
             "START", "STOP", CODE, DESCRIPTION""",
         "medications": f"""{fake('P', 'PATIENT')} AS PATIENT,
-            "START", "STOP", CODE, DESCRIPTION""",
+            "START", "STOP", CODE, DESCRIPTION, GENERIC_NAME""",
         "observations": f"""{fake('P', 'PATIENT')} AS PATIENT,
             "DATE", CODE, DESCRIPTION, "VALUE", UNITS, "TYPE" """,
     }
@@ -45,4 +45,5 @@ def save(con, folder="output"):
     for table in ["patients", "conditions", "medications", "observations"]:
         con.execute(f"CREATE TABLE out.{table} AS SELECT * FROM clean_{table}")
     con.execute("CREATE TABLE out.rejected AS SELECT * FROM rejected")
+    con.execute("CREATE TABLE out.changes AS SELECT * FROM changes")
     con.execute("DETACH out")

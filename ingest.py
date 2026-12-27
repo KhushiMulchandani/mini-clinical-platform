@@ -47,7 +47,7 @@ def load(con, folder):
         converted = ", ".join(f'{as_date(c)} AS "{c}"' for c in dates)
         con.execute(f"""CREATE TEMP TABLE clean_{table} AS
             SELECT * REPLACE ({converted})
-            FROM (SELECT {all_columns} FROM checked WHERE reason IS NULL)""")
+            FROM (SELECT rn,{all_columns} FROM checked WHERE reason IS NULL)""")
         if "STOP" in dates:
             con.execute(f"""INSERT INTO rejected
             SELECT '{table}', rn, 'STOP before START (row kept, STOP blanked)' FROM checked

@@ -5,3 +5,4 @@
 | Choosing the problem, planning, setup steps | | |
 | Data profiling script | Used fetchone(), which my DuckDB version rejects | Changed to fetchall() |
 | Ingestion code | Put REPLACE after a column list, a syntax error | Selected the columns in a subquery, then applied * REPLACE |
+| Unit rules | Unit labels in the data can't be trusted: globulin "g/L" values were really g/dL | Relabelled instead of converting |
