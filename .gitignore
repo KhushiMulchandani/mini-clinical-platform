@@ -5,3 +5,5 @@ coherent-clinical-data-csv/
 *.csv
 *.duckdb
 !tests/bad_inputs/*.csv
+.secret_key
+output/
